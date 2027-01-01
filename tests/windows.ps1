@@ -40,6 +40,11 @@ function Save-Screen($name) {
     $image = New-Object Drawing.Bitmap $area.Width, $area.Height
     [Drawing.Graphics]::FromImage($image).CopyFromScreen(0, 0, 0, 0, $image.Size)
     $image.Save("$folder\$name.png")
+    $count = @{}
+    for ($x = 0; $x -lt $image.Width; $x += 2) {
+        for ($y = 0; $y -lt $image.Height; $y += 2) { $count[$image.GetPixel($x, $y).ToArgb() -band 0xffffff]++ }
+    }
+    $count
 }
 
 $missing = Invoke-Program "$folder\p3r.exe" "--silent"
@@ -58,9 +63,12 @@ Copy-Item $tracker $original
 Invoke-Theme "$folder\p3r.exe" "--silent"
 if ((Get-Theme) -ne "1.0.0") { throw "no theme" }
 Wait-For "tracker runs with the theme" { Get-Tracker }
-Save-Screen "opening"
+$null = Save-Screen "opening"
 Start-Sleep 8
-Save-Screen "theme"
+$colors = Save-Screen "theme"
+$cyan, $gold = $colors[0x45d9ff], $colors[0xebcb7c]
+"pixels on the screen: $([int]$cyan) cyan, $([int]$gold) gold"
+if ($cyan -lt 50 -or $gold -gt $cyan) { throw "the theme is not visible" }
 if (-not (Get-Tracker)) { throw "the tracker ended" }
 if (-not (Get-ItemProperty $run).ShinriTrackerP3R) { throw "no start at sign-in" }
 
