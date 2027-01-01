@@ -9,7 +9,8 @@ A Persona 3 Reload theme with animations for Shinri Tracker on Windows.
 - **Theme.** Deep navy and cyan instead of black and gold, in the app and in the overlay. Colors with a meaning, such as ratings and warnings, stay as they are.
 - **Opening animation.** A moon clock strikes midnight. Click or press a key to skip it.
 - **Transitions between pages.** A shimmering band sweeps over the page and opens the new one.
-- **Overlay.** Player cards and the panel slide in.
+- **Overlay.** The panel looks like the pause menu of the game, with slanted tabs and rows. Player cards slide in.
+- **Font.** Titles and menus use the slanted Exo 2, which has Cyrillic.
 - **Icon.** The star of the tracker on a full moon.
 
 The animations are off when "Animation effects" are off in Windows settings.
@@ -39,9 +40,12 @@ Remove **Shinri Tracker P3R** in Windows Settings, under installed apps. The ori
 ## Change it
 
 - `patch/theme/p3r.css`: shapes and animations
+- `patch/theme/menu.css`: the font and the panel in the game
 - `patch/theme/motion.js`: the opening animation and the transitions
 - `patch/recolor.go`: colors
 
 Build with [Go](https://go.dev/dl/) and `./build.sh`. To release, raise the number in `VERSION` and push to `main`.
+
+The font Exo 2 is under the [SIL Open Font License](patch/theme/font/LICENSE).
 
 This is an unofficial mod. It contains no files of Shinri Tracker and is not affiliated with its author or with Atlus.

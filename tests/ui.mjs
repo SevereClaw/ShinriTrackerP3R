@@ -18,6 +18,7 @@ async function evaluate(address, expression) {
 const expression = `(() => {
     const box = document.querySelector(".p3-update:not([hidden])");
     if (!box) return "no button, " + location.href + " " + document.querySelector(".side")?.innerText.slice(-80);
+    if (![...document.fonts].some(font => font.family === "P3R" && font.status === "loaded")) return "the font is not loaded";
     const found = ${JSON.stringify(texts.split("|"))}.some(text => box.innerText.includes(text));
     if (found && ${press === "press"}) box.querySelector("button").click();
     return (found ? "found: " : "") + box.innerText;

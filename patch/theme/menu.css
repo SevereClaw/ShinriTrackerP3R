@@ -1,0 +1,59 @@
+@font-face{font-family:P3R;src:url(P3R_CYRILLIC) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:P3R;src:url(P3R_LATIN) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:Montserrat;font-weight:800;src:url(P3R_CYRILLIC) format("woff2");unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Montserrat;font-weight:800;src:url(P3R_LATIN) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+:root{--p3f:P3R,Montserrat,sans-serif;--p3cut:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%)}
+body h1,body h2,body .sec-title,body .brand,body .b-brand,body .btn.primary,body .title,body .empty b{font-family:var(--p3f)}
+body .sec-title{letter-spacing:.06em;font-size:13px}
+body .brand,body .b-brand{letter-spacing:.06em}
+body .brand{font-size:14px}
+.shell .nav{font-family:var(--p3f);font-size:16px;letter-spacing:.01em}
+.shell .nav.router-link-exact-active{font-size:18px}
+
+body .lt .head{font-family:var(--p3f);letter-spacing:.04em;color:#7ea6ea}
+body .lt .tr{border:0;border-radius:0;clip-path:var(--p3cut);background:linear-gradient(90deg,#1a5cff38,#1a5cff14)}
+body .lt .tr:nth-child(odd){background:linear-gradient(90deg,#1a5cff24,#1a5cff0a)}
+body .lt .tr.clickable:hover,body .lt .tr.open{background:linear-gradient(90deg,#1a5cff,#1a5cff66)}
+body .lt .tr.me{background:linear-gradient(90deg,#45d9ff8c,#1a5cff4d)}
+body .lt .tr.avoid{background:linear-gradient(90deg,#ff6b7059,#ff6b700f)}
+body .lt .c-slot{font-family:var(--p3f);font-size:17px;color:#7eaaf5}
+body .lt .tr.me .c-slot,body .lt .tr.clickable:hover .c-slot{color:#fff}
+body .lt .nick{font-size:14.5px}
+body .lt .tr .c-games{font-family:var(--p3f);font-size:15px}
+body .lt .ready{border-radius:0;clip-path:polygon(4px 0,100% 0,calc(100% - 4px) 100%,0 100%)}
+
+body .ov .veil{background:linear-gradient(112deg,transparent 58%,#45d9ff26 58% 61%,transparent 61% 63%,#1a5cff40 63% 78%,transparent 78%),linear-gradient(150deg,#020824e0,#0a3ac2a6)}
+.ov .veil .panel{min-height:min(720px,80vh);--m2:#86ade6;--m:#a9c8f2;width:min(1180px,95vw);gap:14px;padding:26px 22px 20px 46px;border:0;border-right:24px solid transparent;border-radius:0;box-shadow:none;clip-path:polygon(34px 0,100% 0,calc(100% - 34px) 100%,0 100%);background:radial-gradient(circle at 88% 6px,#e9f8ff 0 58px,#9fe0ff66 59px,#45b4ff40 96px,transparent 200px) border-box,linear-gradient(100deg,transparent 64%,#1a5cff38 64% 84%,transparent 84%) border-box,linear-gradient(115deg,#030d33f7,#08206ff5 60%,#0f49dcf2) border-box}
+.ov .panel .p-head{align-items:flex-end}
+.ov .panel h2{margin:0;font-size:50px;line-height:1.05;text-transform:uppercase;letter-spacing:-.01em;color:#fff;text-shadow:4px 4px 0 #1a5cff}
+.ov .panel .p-head .row{padding:5px 8px 5px 16px;background:#030d33d9;clip-path:var(--p3cut);color:#bcd8f7}
+.ov .panel .p-head .num{font-family:var(--p3f);font-size:18px;color:#fff}
+.ov .panel .ptabs{gap:4px;padding:0;border:0}
+.ov .panel .ptabs button{height:44px;padding:0 22px;border:0;border-radius:0;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);background:#1a5cff33;color:#9cc6f2;font-family:var(--p3f);font-size:21px;transition:background .15s,color .15s,padding .18s}
+.ov .panel .ptabs button .muted{font-family:Montserrat,sans-serif;color:inherit;opacity:.75}
+.ov .panel .ptabs button:hover{background:#1a5cffb3;color:#fff}
+.ov .panel .ptabs button.on{padding:0 32px;background:linear-gradient(90deg,#fff,#8df0ff);color:#051a66}
+.ov .panel .ptabs button.fresh{color:#ffd36b}
+.ov .panel .ptabs .back{font-size:14px}
+.ov .panel .sv-row,.ov .panel .evid{border:0;border-radius:0;clip-path:var(--p3cut);padding-left:18px;background:linear-gradient(90deg,#1a5cff38,#1a5cff14)}
+.ov .panel .sv-row:hover{background:linear-gradient(90deg,#1a5cff,#1a5cff66)}
+.ov .panel .sv-row.done{background:linear-gradient(90deg,#5fd38d80,#5fd38d1a)}
+.ov .panel .evid-n{font-family:var(--p3f);font-size:18px}
+.ov .panel .empty b{font-size:26px;text-transform:uppercase}
+.ov .panel .p-foot{color:#9cc6f2}
+.ov .veil .toast{border-radius:0;clip-path:var(--p3cut);font-family:var(--p3f);padding:12px 24px}
+
+body .ov .banner{transform:translate(-50%) skewX(-12deg);border-radius:2px;border-left:4px solid #45d9ff}
+.ov .badge-wrap .badge{transform:skewX(-12deg);border-radius:2px;font-family:var(--p3f)}
+.ov .badge-wrap .badge>*{transform:skewX(12deg)}
+.ov .badge-wrap .badge b{font-size:1.12em}
+.ov .badge-wrap .tg{transform:skewX(-12deg);border-radius:2px}
+.ov .badge-wrap .you{border-radius:1px}
+@media (prefers-reduced-motion:no-preference){
+.ov .panel .tr,.ov .panel .sv-row{animation:p3-row .3s cubic-bezier(.2,.8,.2,1) backwards}
+.ov .panel .tr{transition:translate .15s,background .12s}
+.ov .panel .tr.clickable:hover{translate:6px 0}
+.ov .panel h2{animation:p3-row .35s .05s cubic-bezier(.2,.8,.2,1) backwards}
+.ov .panel .tr:nth-child(3n){animation-delay:.06s}.ov .panel .tr:nth-child(3n+1){animation-delay:.1s}.ov .panel .tr:nth-child(n+9){animation-delay:.16s}
+}
+@keyframes p3-row{from{opacity:0;translate:-60px 0}}

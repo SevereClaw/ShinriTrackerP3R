@@ -17,7 +17,19 @@ var motion string
 //go:embed theme/update.js
 var update string
 
+//go:embed theme/menu.css
+var menu string
+
+// Exo 2 takes the place of the two files of the heaviest Montserrat, which only titles use.
+//
+//go:embed theme/font/latin.woff2
+var latinFont string
+
+//go:embed theme/font/cyrillic.woff2
+var cyrillicFont string
+
 var (
+	fontFile   = regexp.MustCompile(`/montserrat-(latin|cyrillic)-[^/]*\.woff2$`)
 	mainStyles = regexp.MustCompile(`/index-[^/]*\.css$`)
 	mainScript = regexp.MustCompile(`/index-[^/]*\.js$`)
 	// These scripts draw the match card and the marks with colors of their own.
@@ -49,6 +61,15 @@ func (a *App) themedFiles(version, link string) (map[string]string, error) {
 	files := map[string]string{}
 	button := strings.NewReplacer("P3R_LINK", link, "P3R_VERSION", version).Replace(update)
 	hasStyles, hasScript := false, false
+	latinPath, cyrillicPath := "none", "none"
+	for path := range a.assets {
+		if kind := fontFile.FindStringSubmatch(path); kind != nil && kind[1] == "latin" {
+			files[path], latinPath = latinFont, path
+		} else if kind != nil {
+			files[path], cyrillicPath = cyrillicFont, path
+		}
+	}
+	look := styles + strings.NewReplacer("P3R_LATIN", latinPath, "P3R_CYRILLIC", cyrillicPath).Replace(menu)
 	for path := range a.assets {
 		script := mainScript.MatchString(path)
 		// The QTE trainer copies the look of the game itself.
@@ -68,7 +89,7 @@ func (a *App) themedFiles(version, link string) (map[string]string, error) {
 		}
 		text := recolor(original)
 		if mainStyles.MatchString(path) {
-			text += styles
+			text += look
 			hasStyles = true
 		}
 		if text != original {
