@@ -134,6 +134,12 @@ func (a *App) replace(files map[string]string, version string) ([]byte, error) {
 
 	blob := make([]byte, headerSize)
 	copy(blob[:headerSize-1], version)
+	place := func(content []byte) uint32 {
+		at := address + uint32(len(blob))
+		blob = append(blob, content...)
+		blob = append(blob, make([]byte, align(uint32(len(blob)), 16)-uint32(len(blob)))...)
+		return at
+	}
 	for path, text := range files {
 		var packed bytes.Buffer
 		writer := brotli.NewWriterLevel(&packed, brotli.BestCompression)
@@ -142,10 +148,10 @@ func (a *App) replace(files map[string]string, version string) ([]byte, error) {
 			return nil, err
 		}
 		entry := a.assets[path].entry
-		little.PutUint64(data[entry+16:], a.base+uint64(address)+uint64(len(blob)))
+		little.PutUint64(data[entry+16:], a.base+uint64(place(packed.Bytes())))
 		little.PutUint64(data[entry+24:], uint64(packed.Len()))
-		blob = append(blob, packed.Bytes()...)
 	}
+	a.replaceIcons(data, place)
 	used := uint32(len(blob))
 	size := align(used, fileStep)
 	data = append(append(data, blob...), make([]byte, size-used)...)

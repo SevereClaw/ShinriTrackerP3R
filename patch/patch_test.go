@@ -146,6 +146,9 @@ func TestTracker(t *testing.T) {
 		t.Fatal(err)
 	}
 	for path, text := range files {
+		if path == "/logo.png" {
+			continue
+		}
 		want, _ := os.ReadFile(filepath.Join(folder, path))
 		if text != string(want) {
 			t.Error("different: " + path)

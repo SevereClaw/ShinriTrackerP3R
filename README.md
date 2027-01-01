@@ -10,6 +10,7 @@ A Persona 3 Reload theme with animations for Shinri Tracker on Windows.
 - **Opening animation.** A moon clock strikes midnight. Click or press a key to skip it.
 - **Transitions between pages.** A shimmering band sweeps over the page and opens the new one.
 - **Overlay.** Player cards and the panel slide in.
+- **Icon.** The star of the tracker on a full moon.
 
 The animations are off when "Animation effects" are off in Windows settings.
 

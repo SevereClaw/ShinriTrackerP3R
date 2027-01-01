@@ -25,7 +25,12 @@ var (
 var errUnsupported = errors.New("this version of Shinri Tracker is not supported")
 
 // Apply returns the program with the theme. The version is written into it.
-func (a *App) Apply(version string) ([]byte, error) {
+func (a *App) Apply(version string) (data []byte, err error) {
+	defer func() {
+		if recover() != nil {
+			data, err = nil, errUnsupported
+		}
+	}()
 	files, err := a.themedFiles()
 	if err != nil {
 		return nil, err
@@ -67,6 +72,9 @@ func (a *App) themedFiles() (map[string]string, error) {
 	}
 	if !hasStyles || !hasScript {
 		return nil, errUnsupported
+	}
+	if _, ok := a.assets["/logo.png"]; ok {
+		files["/logo.png"] = string(icon(128))
 	}
 	return files, nil
 }

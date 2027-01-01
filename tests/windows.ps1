@@ -47,6 +47,26 @@ function Save-Screen($name) {
     $count
 }
 
+Add-Type -ReferencedAssemblies System.Drawing.Common, System.Drawing.Primitives, System.Runtime -TypeDefinition @"
+using System; using System.Runtime.InteropServices;
+public static class Native {
+    [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr window, int message, IntPtr kind, IntPtr zero);
+    [DllImport("user32.dll", EntryPoint = "GetClassLongPtrW")] public static extern IntPtr GetClass(IntPtr window, int index);
+}
+"@
+function Test-Icon($name, $bitmap) {
+    $gold = 0; $blue = 0
+    for ($x = 0; $x -lt $bitmap.Width; $x++) {
+        for ($y = 0; $y -lt $bitmap.Height; $y++) {
+            $c = $bitmap.GetPixel($x, $y)
+            if ($c.A -lt 128) { continue }
+            if ($c.R -gt $c.B + 60) { $gold++ } elseif ($c.B -gt $c.R + 60) { $blue++ }
+        }
+    }
+    "icon of ${name}: $($bitmap.Width) px, $blue blue, $gold gold"
+    if ($gold -gt 0 -or $blue -lt 20) { throw "the icon of $name is not replaced" }
+}
+
 $missing = Invoke-Program "$folder\p3r.exe" "--silent"
 if ($missing.ExitCode -ne 1) { throw "installed without the tracker" }
 
@@ -70,6 +90,13 @@ $cyan, $gold = $colors[0x45d9ff], $colors[0xebcb7c]
 "pixels on the screen: $([int]$cyan) cyan, $([int]$gold) gold"
 if ($cyan -lt 50 -or $gold -gt $cyan) { throw "the theme is not visible" }
 if (-not (Get-Tracker)) { throw "the tracker ended" }
+Add-Type -AssemblyName System.Drawing
+Test-Icon "the file" ([Drawing.Icon]::ExtractAssociatedIcon($tracker).ToBitmap())
+$window = (Get-Tracker | Where-Object MainWindowHandle | Select-Object -First 1).MainWindowHandle
+foreach ($kind in 0, 1, 2) {
+    $icon = [Native]::SendMessage($window, 0x7f, $kind, 0)
+    if ($icon -ne 0) { Test-Icon "the window ($kind)" ([Drawing.Icon]::FromHandle($icon).ToBitmap()) } else { "window icon ${kind}: none" }
+}
 if (-not (Get-ItemProperty $run).ShinriTrackerP3R) { throw "no start at sign-in" }
 
 Get-Tracker | Stop-Process -Force

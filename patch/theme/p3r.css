@@ -10,6 +10,7 @@ body:not(.overlay){background:linear-gradient(112deg,transparent 62%,#1a5cff1f 6
 .shell .nav{border-radius:0;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);padding-left:18px}
 .shell .nav:hover{background:#45d9ff24}
 .shell .nav.router-link-exact-active{background:linear-gradient(90deg,#45d9ff,#8df0ff);color:#030d33;font-weight:800}
+.brand .logo-star{width:20px;height:20px;font-size:0!important;background:url(/logo.png) center/contain no-repeat}
 .shell .side{background:#020824b3}
 @media (prefers-reduced-motion:no-preference){
 .shell .nav svg{transition:transform .18s}

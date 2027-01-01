@@ -96,6 +96,7 @@ func applyTheme(target string, force bool) (bool, error) {
 	if err := swap(target, themed); err != nil {
 		return false, err
 	}
+	refreshIcons()
 	log.Print("theme applied")
 	return true, nil
 }
@@ -116,7 +117,14 @@ func removeTheme(target string) error {
 		}
 	}
 	os.Remove(backup)
+	refreshIcons()
 	return nil
+}
+
+// refreshIcons tells Windows to draw the icons of programs and shortcuts again.
+func refreshIcons() {
+	const associationsChanged = 0x08000000
+	windows.NewLazySystemDLL("shell32.dll").NewProc("SHChangeNotify").Call(associationsChanged, 0, 0, 0)
 }
 
 func writeFile(path string, data []byte) error {
