@@ -23,8 +23,15 @@ function Get-Theme {
     $text.Substring($start, 32).Trim([char]0)
 }
 function Get-Tracker { Get-Process "shinri-tracker*" -ErrorAction SilentlyContinue }
+# Start-Process -Wait would also wait for the programs that this one starts.
+function Invoke-Program($path, $arguments) {
+    $process = Start-Process $path $arguments -PassThru
+    $null = $process.Handle
+    if (-not $process.WaitForExit(60000)) { throw "$path $arguments did not end" }
+    $process
+}
 function Invoke-Theme($path, $arguments) {
-    $process = Start-Process $path $arguments -Wait -PassThru
+    $process = Invoke-Program $path $arguments
     if ($process.ExitCode -ne 0) { Get-Content "$home3\log.txt"; throw "$arguments ended with $($process.ExitCode)" }
 }
 function Save-Screen($name) {
@@ -35,14 +42,14 @@ function Save-Screen($name) {
     $image.Save("$folder\$name.png")
 }
 
-$missing = Start-Process "$folder\p3r.exe" "--silent" -Wait -PassThru
+$missing = Invoke-Program "$folder\p3r.exe" "--silent"
 if ($missing.ExitCode -ne 1) { throw "installed without the tracker" }
 
 $info = Invoke-RestMethod "https://shinrireviews.com/rapi/tracker/update.json"
 $info | ConvertTo-Json -Depth 5
 $url = if ($info.url) { $info.url } else { $info.platforms."windows-x86_64".url }
 Invoke-WebRequest $url -OutFile "$folder\tracker-setup.exe"
-Start-Process "$folder\tracker-setup.exe" "/S" -Wait
+$null = Invoke-Program "$folder\tracker-setup.exe" "/S"
 $tracker = "$env:LOCALAPPDATA\Shinri Tracker\shinri-tracker.exe"
 Wait-For "tracker installed" { Test-Path $tracker }
 $original = "$folder\original.exe"
