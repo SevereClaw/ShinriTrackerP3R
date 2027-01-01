@@ -1,0 +1,76 @@
+name: Test and release
+
+on:
+    push:
+        branches: [main]
+    pull_request:
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+jobs:
+    build:
+        runs-on: ubuntu-24.04
+        steps:
+            - uses: actions/checkout@v6
+            - uses: actions/setup-go@v6
+              with:
+                  go-version-file: go.mod
+            - run: go test ./patch
+            - run: GOOS=windows go vet ./...
+            - name: Build
+              run: |
+                  local="-X main.releaseURL=http://127.0.0.1:8123/latest.json"
+                  ./build.sh dist/ShinriTrackerP3R.exe
+                  ./build.sh dist/test/p3r.exe 1.0.0 "$local -X main.firstUpdate=5s"
+                  ./build.sh dist/test/next.exe 9.9.9 "$local"
+                  cp tests/windows.ps1 dist/test
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: program
+                  path: dist/ShinriTrackerP3R.exe
+            - uses: actions/upload-artifact@v4
+              with:
+                  name: test
+                  path: dist/test
+                  retention-days: 1
+    windows:
+        needs: build
+        runs-on: windows-latest
+        timeout-minutes: 10
+        steps:
+            - uses: actions/download-artifact@v4
+              with:
+                  name: test
+                  path: test
+            - run: ./test/windows.ps1 "$PWD\test"
+              shell: pwsh
+            - uses: actions/upload-artifact@v4
+              if: always()
+              with:
+                  name: screenshots
+                  path: test/*.png
+                  retention-days: 7
+    release:
+        needs: windows
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        runs-on: ubuntu-24.04
+        permissions:
+            contents: write
+        env:
+            GH_TOKEN: ${{ github.token }}
+            GH_REPO: ${{ github.repository }}
+        steps:
+            - uses: actions/checkout@v6
+            - uses: actions/download-artifact@v4
+              with:
+                  name: program
+            - name: Release a new version once
+              run: |
+                  tag="v$(cat VERSION)"
+                  if gh release view "$tag" >/dev/null 2>&1; then
+                      echo "$tag is already released."
+                  else
+                      gh release create "$tag" --target "$GITHUB_SHA" --generate-notes ShinriTrackerP3R.exe
+                  fi

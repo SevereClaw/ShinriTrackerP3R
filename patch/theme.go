@@ -1,0 +1,72 @@
+// Package patch puts the theme into the program of Shinri Tracker.
+package patch
+
+import (
+	_ "embed"
+	"errors"
+	"regexp"
+	"strings"
+)
+
+//go:embed theme/p3r.css
+var styles string
+
+//go:embed theme/motion.js
+var motion string
+
+var (
+	mainStyles = regexp.MustCompile(`/index-[^/]*\.css$`)
+	mainScript = regexp.MustCompile(`/index-[^/]*\.js$`)
+	// These scripts draw the match card and the marks with colors of their own.
+	coloredScripts = regexp.MustCompile(`/(MatchView|MarkIcon)-[^/]*\.js$`)
+	router         = regexp.MustCompile(`([\w$]+)\.afterEach\(`)
+)
+
+var errUnsupported = errors.New("this version of Shinri Tracker is not supported")
+
+// Apply returns the program with the theme. The version is written into it.
+func (a *App) Apply(version string) ([]byte, error) {
+	files, err := a.themedFiles()
+	if err != nil {
+		return nil, err
+	}
+	return a.replace(files, version)
+}
+
+func (a *App) themedFiles() (map[string]string, error) {
+	if err := a.findAssets(); err != nil {
+		return nil, err
+	}
+	files := map[string]string{}
+	hasStyles, hasScript := false, false
+	for path := range a.assets {
+		script := mainScript.MatchString(path)
+		// The QTE trainer copies the look of the game itself.
+		if strings.Contains(path, "/QteTrainer") || !script && !strings.HasSuffix(path, ".css") && !coloredScripts.MatchString(path) {
+			continue
+		}
+		original, err := a.text(path)
+		if err != nil {
+			return nil, err
+		}
+		if script {
+			if name := router.FindStringSubmatch(original); name != nil {
+				files[path] = original + strings.ReplaceAll(motion, "ROUTER", name[1])
+				hasScript = true
+			}
+			continue
+		}
+		text := recolor(original)
+		if mainStyles.MatchString(path) {
+			text += styles
+			hasStyles = true
+		}
+		if text != original {
+			files[path] = text
+		}
+	}
+	if !hasStyles || !hasScript {
+		return nil, errUnsupported
+	}
+	return files, nil
+}

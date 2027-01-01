@@ -15,33 +15,30 @@ The animations are off when "Animation effects" are off in Windows settings.
 
 ## Install
 
-Made for Shinri Tracker 0.5.11. Newer versions may work too. The patched program has not been tested on Windows yet.
+1. Install Shinri Tracker.
+2. Download `ShinriTrackerP3R.exe` from the [latest release](https://github.com/SevereClaw/ShinriTrackerP3R/releases/latest) and run it.
 
-1. Install [Python](https://www.python.org/downloads/) 3.9 or newer and Shinri Tracker.
-2. Download this repository with **Code → Download ZIP** and unpack it.
-3. Close Shinri Tracker, also in the tray.
-4. Open a terminal in the unpacked folder and run:
+It needs no administrator rights. The program is not signed, so Windows may show "Windows protected your PC". Choose **More info → Run anyway**.
 
-    ```sh
-    python -m pip install -r requirements.txt
-    ```
+## Updates
 
-    ```sh
-    python patch.py "C:\path\to\shinri-tracker.exe"
-    ```
+A small program without a window starts with Windows and does two things:
 
-To find the path, right-click the shortcut of Shinri Tracker and choose **Open file location**.
+- **Brings the theme back** when Shinri Tracker updates itself. The tracker then restarts once.
+- **Updates the theme** from the releases of this repository. It looks for a new version every 6 hours. A new theme appears the next time the tracker starts.
 
-An update of Shinri Tracker removes the theme. Run the last command again to bring it back.
+If a new version of Shinri Tracker does not start with the theme, the original comes back. The log is in `%LOCALAPPDATA%\ShinriTrackerP3R\log.txt`.
 
 ## Remove
 
-Delete `shinri-tracker.exe` and rename `shinri-tracker.original.exe` to `shinri-tracker.exe`.
+Remove **Shinri Tracker P3R** in Windows Settings, under installed apps. The original Shinri Tracker stays.
 
 ## Change it
 
-- `theme/p3r.css`: shapes and animations
-- `theme/motion.js`: the opening animation and the transitions
-- `recolor.py`: colors
+- `patch/theme/p3r.css`: shapes and animations
+- `patch/theme/motion.js`: the opening animation and the transitions
+- `patch/recolor.go`: colors
+
+Build with [Go](https://go.dev/dl/) and `./build.sh`. To release, raise the number in `VERSION` and push to `main`.
 
 This is an unofficial mod. It contains no files of Shinri Tracker and is not affiliated with its author or with Atlus.
