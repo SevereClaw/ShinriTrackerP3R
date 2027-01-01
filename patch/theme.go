@@ -14,6 +14,9 @@ var styles string
 //go:embed theme/motion.js
 var motion string
 
+//go:embed theme/update.js
+var update string
+
 var (
 	mainStyles = regexp.MustCompile(`/index-[^/]*\.css$`)
 	mainScript = regexp.MustCompile(`/index-[^/]*\.js$`)
@@ -25,24 +28,26 @@ var (
 var errUnsupported = errors.New("this version of Shinri Tracker is not supported")
 
 // Apply returns the program with the theme. The version is written into it.
-func (a *App) Apply(version string) (data []byte, err error) {
+// link is the port and the key of the helper, such as 50000/key, for the update button.
+func (a *App) Apply(version, link string) (data []byte, err error) {
 	defer func() {
 		if recover() != nil {
 			data, err = nil, errUnsupported
 		}
 	}()
-	files, err := a.themedFiles()
+	files, err := a.themedFiles(version, link)
 	if err != nil {
 		return nil, err
 	}
 	return a.replace(files, version)
 }
 
-func (a *App) themedFiles() (map[string]string, error) {
+func (a *App) themedFiles(version, link string) (map[string]string, error) {
 	if err := a.findAssets(); err != nil {
 		return nil, err
 	}
 	files := map[string]string{}
+	button := strings.NewReplacer("P3R_LINK", link, "P3R_VERSION", version).Replace(update)
 	hasStyles, hasScript := false, false
 	for path := range a.assets {
 		script := mainScript.MatchString(path)
@@ -56,7 +61,7 @@ func (a *App) themedFiles() (map[string]string, error) {
 		}
 		if script {
 			if name := router.FindStringSubmatch(original); name != nil {
-				files[path] = original + strings.ReplaceAll(motion, "ROUTER", name[1])
+				files[path] = original + strings.ReplaceAll(motion, "ROUTER", name[1]) + button
 				hasScript = true
 			}
 			continue

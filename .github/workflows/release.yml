@@ -23,9 +23,9 @@ jobs:
               run: |
                   local="-X main.releaseURL=http://127.0.0.1:8123/latest.json"
                   ./build.sh dist/ShinriTrackerP3R.exe
-                  ./build.sh dist/test/p3r.exe 1.0.0 "$local -X main.firstUpdate=5s"
+                  ./build.sh dist/test/p3r.exe 1.0.0 "$local"
                   ./build.sh dist/test/next.exe 9.9.9 "$local"
-                  cp tests/windows.ps1 dist/test
+                  cp tests/windows.ps1 tests/ui.mjs dist/test
             - uses: actions/upload-artifact@v4
               with:
                   name: program

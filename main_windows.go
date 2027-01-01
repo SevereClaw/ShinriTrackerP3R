@@ -133,21 +133,59 @@ func watch() {
 
 	const poll, updateInterval = 2 * time.Second, 6 * time.Hour
 	nextUpdate := time.Now().Add(updateDelay())
+	setStatus(idle)
+	if slices.Contains(os.Args, "--updated") {
+		setStatus(checking)
+	}
+	go serve()
+	var pending time.Time
+	restart := func(target string) {
+		stopTracker(target)
+		if err := startTracker(target); err != nil {
+			log.Print(err)
+		}
+		setStatus(idle)
+		hideNotification()
+	}
 	var target string
 	var seen, settled fileState
 	failures := 0
 	for !stopRequested(poll) {
-		if time.Now().After(nextUpdate) {
+		asked := ""
+		select {
+		case asked = <-commands:
+		default:
+		}
+		if asked == "restart" && target != "" {
+			restart(target)
+			seen = stat(target)
+			settled = seen
+		}
+		if asked == "check" || time.Now().After(nextUpdate) {
 			nextUpdate = time.Now().Add(updateInterval)
-			if updated, err := updateSelf(); err != nil {
+			changed, err := updateSelf()
+			if err != nil {
 				log.Print("update: ", err)
-			} else if updated {
+			}
+			if asked == "check" && !changed {
+				if err != nil {
+					setStatus(failed)
+				} else {
+					setStatus(latest)
+				}
+			}
+			if changed {
 				release()
-				if err := start(installed(), "--watch"); err != nil {
+				if err := start(installed(), "--watch", "--updated"); err != nil {
 					log.Print(err)
 				}
 				return
 			}
+		}
+		// The tracker may also have been closed or restarted by hand.
+		if status.Load() == restartNeeded && !slices.ContainsFunc(trackerProcesses(target), func(p process) bool { return p.started.Before(pending) }) {
+			setStatus(idle)
+			hideNotification()
 		}
 		state := stat(target)
 		if state == (fileState{}) {
@@ -163,6 +201,7 @@ func watch() {
 			continue
 		}
 		processes := trackerProcesses(target)
+		pending = time.Now()
 		changed, err := applyTheme(target, false)
 		if err != nil {
 			log.Print("theme: ", err)
@@ -173,14 +212,26 @@ func watch() {
 		failures = 0
 		settled = stat(target)
 		seen = settled
-		// Right after its own update the tracker has just opened. Later a restart could interrupt a match.
-		if changed && slices.ContainsFunc(processes, func(p process) bool { return time.Since(p.started) < time.Minute }) {
-			stopTracker(target)
-			if err := startTracker(target); err != nil {
-				log.Print(err)
+		if status.Load() == checking {
+			setStatus(idle)
+		}
+		if changed == unchanged {
+			continue
+		}
+		if len(processes) == 0 {
+			if changed == updated {
+				notify(text("The P3R theme is updated to ", "Тема P3R обновлена до ")+version, text("You will see it when you open Shinri Tracker.", "Она появится, когда вы откроете Shinri Tracker."))
 			}
+			continue
+		}
+		// Right after its own update the tracker has just opened. Later a restart could interrupt a match.
+		if changed == restored && slices.ContainsFunc(processes, func(p process) bool { return time.Since(p.started) < time.Minute }) {
+			restart(target)
 			settled = stat(target)
 			seen = settled
+			continue
 		}
+		setStatus(restartNeeded)
+		notify(text("The P3R theme is updated to ", "Тема P3R обновлена до ")+version, text("Click to restart Shinri Tracker.", "Нажмите, чтобы перезапустить Shinri Tracker."))
 	}
 }

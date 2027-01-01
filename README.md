@@ -26,7 +26,9 @@ It needs no administrator rights. The program is not signed, so Windows may show
 A small program without a window starts with Windows and does two things:
 
 - **Brings the theme back** when Shinri Tracker updates itself. The tracker then restarts once.
-- **Updates the theme** from the releases of this repository. It looks for a new version every 6 hours. A new theme appears the next time the tracker starts.
+- **Updates the theme** from the releases of this repository. It looks for a new version every 6 hours.
+
+The **Check for updates** button at the bottom left of Shinri Tracker looks for a new version at once. When the theme is updated while the tracker runs, a notification appears. Click it or the button to restart the tracker.
 
 If a new version of Shinri Tracker does not start with the theme, the original comes back. The log is in `%LOCALAPPDATA%\ShinriTrackerP3R\log.txt`.
 

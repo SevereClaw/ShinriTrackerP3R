@@ -59,46 +59,56 @@ func findTracker() string {
 
 func beside(target, suffix string) string { return strings.TrimSuffix(target, ".exe") + suffix }
 
-// applyTheme reports whether it changed the program. A version that failed to start is tried again only when forced.
-func applyTheme(target string, force bool) (bool, error) {
+type change int
+
+const (
+	unchanged change = iota
+	restored
+	updated
+)
+
+// applyTheme reports what it did to the program. A version that failed to start is tried again only when forced.
+func applyTheme(target string, force bool) (change, error) {
 	cleanReplaced(target)
 	data, err := os.ReadFile(target)
 	if err != nil {
-		return false, err
+		return unchanged, err
 	}
 	app, err := patch.Open(data)
 	if err != nil {
-		return false, err
+		return unchanged, err
 	}
+	done := restored
 	backup := beside(target, ".original.exe")
 	switch app.Theme() {
 	case version:
-		return false, nil
+		return unchanged, nil
 	case "":
 		if err := writeFile(backup, data); err != nil {
-			return false, err
+			return unchanged, err
 		}
 	default:
+		done = updated
 		if data, err = os.ReadFile(backup); err != nil {
-			return false, err
+			return unchanged, err
 		}
 		if app, err = patch.Open(data); err != nil {
-			return false, err
+			return unchanged, err
 		}
 	}
 	if !force && isRejected(data) {
-		return false, nil
+		return unchanged, nil
 	}
-	themed, err := app.Apply(version)
+	themed, err := app.Apply(version, link())
 	if err != nil {
-		return false, err
+		return unchanged, err
 	}
 	if err := swap(target, themed); err != nil {
-		return false, err
+		return unchanged, err
 	}
 	refreshIcons()
 	log.Print("theme applied")
-	return true, nil
+	return done, nil
 }
 
 func removeTheme(target string) error {

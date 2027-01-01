@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/andybalholm/brotli"
@@ -83,7 +84,7 @@ func TestApply(t *testing.T) {
 	if app.Theme() != "" {
 		t.Error("the original has a theme")
 	}
-	data, err := app.Apply("1.2.3")
+	data, err := app.Apply("1.2.3", "50000/key")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -101,6 +102,9 @@ func TestApply(t *testing.T) {
 		at := little.Uint64(data[entry+16:]) - app.base - uint64(s.address) + uint64(s.offset)
 		themed.assets = map[string]asset{path: {body: at, size: little.Uint64(data[entry+24:])}}
 		text, err := themed.text(path)
+		if path == "/assets/index-b.js" && (!strings.Contains(text, "localhost:50000/key/") || !strings.Contains(text, `version="1.2.3"`)) {
+			t.Error("the button has no link")
+		}
 		if err != nil || want != "" && text != want || len(text) < 100 {
 			t.Errorf("%s: %v, %d bytes", path, err, len(text))
 		}
@@ -117,7 +121,7 @@ func (a *App) findEntry(t *testing.T, path string) uint64 {
 
 func TestUnsupported(t *testing.T) {
 	app, _ := Open(fakeApp(map[string]string{"/index.html": "<p>"}))
-	if _, err := app.Apply("1"); err != errUnsupported {
+	if _, err := app.Apply("1", ""); err != errUnsupported {
 		t.Error(err)
 	}
 	for _, data := range [][]byte{nil, []byte("MZ"), fakeApp(nil)[:0x300]} {
@@ -141,7 +145,7 @@ func TestTracker(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	files, err := app.themedFiles()
+	files, err := app.themedFiles("test", "50000/key")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -150,13 +154,14 @@ func TestTracker(t *testing.T) {
 			continue
 		}
 		want, _ := os.ReadFile(filepath.Join(folder, path))
-		if text != string(want) {
+		// Only the theme's own button is not in the folder.
+		if before, _, _ := strings.Cut(text, "\n;(()=>{\n// The page may only"); before != strings.TrimSuffix(string(want), "\n") && text != string(want) {
 			t.Error("different: " + path)
 		}
 	}
 	t.Log(len(files), "files")
 	if output := os.Getenv("OUTPUT"); output != "" {
-		data, err := app.Apply("test")
+		data, err := app.Apply("test", "50000/key")
 		if err != nil {
 			t.Fatal(err)
 		}

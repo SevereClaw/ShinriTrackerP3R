@@ -12,6 +12,14 @@ body:not(.overlay){background:linear-gradient(112deg,transparent 62%,#1a5cff1f 6
 .shell .nav.router-link-exact-active{background:linear-gradient(90deg,#45d9ff,#8df0ff);color:#030d33;font-weight:800}
 .brand .logo-star{width:20px;height:20px;font-size:0!important;background:url(/logo.png) center/contain no-repeat}
 .shell .side{background:#020824b3}
+.p3-update{margin-top:auto;display:flex;flex-direction:column;gap:6px;text-align:center;font-size:11px;color:var(--m)}
+.p3-update[hidden]{display:none}
+.shell .p3-update:not([hidden])+.side-foot{margin-top:0}
+.p3-update button{height:32px;border:0;padding:0 14px;font:inherit;font-size:12px;font-weight:700;color:var(--gold2);background:#1a5cff40;clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%);cursor:pointer}
+.p3-update button:hover{background:#1a5cffa6;color:#fff}
+.p3-update button:disabled{opacity:.6;cursor:default}
+.p3-update[data-state="4"]{color:var(--gold2)}
+.p3-update[data-state="4"] button{background:linear-gradient(90deg,#45d9ff,#8df0ff);color:#030d33;font-weight:800}
 @media (prefers-reduced-motion:no-preference){
 .shell .nav svg{transition:transform .18s}
 .shell .nav{transition:translate .18s cubic-bezier(.2,.8,.2,1),color .15s}

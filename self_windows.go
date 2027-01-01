@@ -55,6 +55,12 @@ func becomeWatcher() (release func(), err error) {
 }
 
 func stopRequested(wait time.Duration) bool {
+	// A click should not wait for the next look.
+	for ; wait > 200*time.Millisecond && len(commands) == 0; wait -= 200 * time.Millisecond {
+		if event, _ := windows.WaitForSingleObject(stopEvent, 200); event == windows.WAIT_OBJECT_0 {
+			return true
+		}
+	}
 	event, _ := windows.WaitForSingleObject(stopEvent, uint32(wait.Milliseconds()))
 	return event == windows.WAIT_OBJECT_0
 }

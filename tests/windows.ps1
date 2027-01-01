@@ -67,6 +67,13 @@ function Test-Icon($name, $bitmap) {
     if ($gold -gt 0 -or $blue -lt 20) { throw "the icon of $name is not replaced" }
 }
 
+# Lets ui.mjs look into the window of the tracker.
+$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=9333"
+function Invoke-Button($text, $press = "") {
+    node "$folder\ui.mjs" $text $press
+    if ($LASTEXITCODE -ne 0) { Get-Content "$home3\log.txt"; throw "the button does not show: $text" }
+}
+
 $missing = Invoke-Program "$folder\p3r.exe" "--silent"
 if ($missing.ExitCode -ne 1) { throw "installed without the tracker" }
 
@@ -114,11 +121,18 @@ $release = @{ tag_name = "v9.9.9"; assets = @(@{ name = "ShinriTrackerP3R.exe"; 
 $release | ConvertTo-Json -Depth 5 | Set-Content "$folder\www\latest.json"
 $server = Start-Process python "-m http.server 8123 --bind 127.0.0.1 --directory `"$folder\www`"" -PassThru -WindowStyle Hidden
 Start-Sleep 2
-# A new sign-in starts the watcher again, which then looks for updates.
-Get-Process ShinriTrackerP3R | Stop-Process -Force
-Start-Process "$home3\ShinriTrackerP3R.exe" "--watch"
+Invoke-Button "Проверить обновления|Check for updates" "press"
 Wait-For "program updated itself" { (Get-FileHash "$home3\ShinriTrackerP3R.exe").Hash -eq $hash }
 Wait-For "new theme applied" { (Get-Theme) -eq "9.9.9" }
+Wait-For "notification" { (Get-Content "$home3\log.txt" -Raw) -match "notification shown" }
+$plain = (Get-Tracker).Id
+Invoke-Button "Перезапустить трекер|Restart the tracker"
+$null = Save-Screen "restart"
+Invoke-Button "Перезапустить трекер|Restart the tracker" "press"
+Wait-For "tracker restarted by the button" { $now = Get-Tracker; $now -and $now.Id -notcontains $plain }
+Invoke-Button "P3R 9.9.9"
+Invoke-Button "Проверить обновления|Check for updates" "press"
+Invoke-Button "Новых версий нет|No new version"
 Stop-Process $server
 
 Invoke-Theme "$home3\ShinriTrackerP3R.exe" "--uninstall --silent"
