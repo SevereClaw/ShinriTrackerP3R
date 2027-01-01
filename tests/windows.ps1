@@ -67,8 +67,10 @@ function Test-Icon($name, $bitmap) {
     if ($gold -gt 0 -or $blue -lt 20) { throw "the icon of $name is not replaced" }
 }
 
-# Lets ui.mjs look into the window of the tracker.
-$env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=9333"
+# Lets ui.mjs look into the window of the tracker. WebView2 ignores the environment of administrators.
+$policy = "HKLM:\Software\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments"
+New-Item $policy -Force | Out-Null
+Set-ItemProperty $policy "shinri-tracker.exe" "--remote-debugging-port=9333"
 function Invoke-Button($text, $press = "") {
     node "$folder\ui.mjs" $text $press
     if ($LASTEXITCODE -ne 0) { Get-Content "$home3\log.txt"; throw "the button does not show: $text" }
