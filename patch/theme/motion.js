@@ -9,7 +9,7 @@ const ways=["wave","slit","moon","slide"],html=document.documentElement,tops=new
 let rare=null;
 const showRare=()=>{const next=P3R.random(),layer=document.createElement("div");
 html.dataset.p3Open="rare";layer.className="p3-rare";layer.inert=true;layer.dataset.p3Theme=next.id;
-layer.innerHTML=`<i class="rays"></i><i class="flash"></i><div class="card"><div class="back"></div><div class="front"><svg viewBox="0 0 120 200"><path d="M8 8H112V192H8z" fill="none" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><path d="M60 42L68 78 104 86 68 94 60 130 52 94 16 86 52 78z"/><circle cx="60" cy="24" r="5"/><circle cx="24" cy="176" r="4"/><circle cx="96" cy="176" r="4"/></g></svg><b>${next.short}</b></div></div><b class="name">${next.name}</b>`;
+layer.innerHTML=`<i class="rays"></i><i class="flash"></i><div class="tarot" style="aspect-ratio:${next.card[0]}"><div class="back">${next.card[2]}</div><div class="front">${next.card[1]}</div></div><b class="name">${next.name}</b>`;
 document.body.append(layer);
 const change=setTimeout(()=>P3R.set(next.id),1000),end=()=>{clearTimeout(change);clearTimeout(stop);P3R.set(next.id);layer.remove();rare=null;if(html.dataset.p3Open==="rare")html.dataset.p3Open="moon"},stop=setTimeout(end,2300);
 return{end}};

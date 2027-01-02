@@ -135,6 +135,9 @@ func TestApply(t *testing.T) {
 		if path == "/assets/index-b.js" && (!strings.Contains(text, "localhost:50000/key/") || !strings.Contains(text, `version="1.2.3"`)) {
 			t.Error("the button has no link")
 		}
+		if path == "/assets/index-b.js" && (strings.Count(text, "<svg xmlns") != 6 || strings.Contains(text, "P3R_CARD")) {
+			t.Error("the cards are missing")
+		}
 		if path == "/assets/index-a.css" {
 			for _, part := range []string{"a{color:rgb(var(--p3-45d9ff))}", "url(/assets/montserrat-latin-d.woff2)", "[data-p3-theme=p5]{"} {
 				if !strings.Contains(text, part) {

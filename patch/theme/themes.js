@@ -1,6 +1,8 @@
 ;const P3R=(()=>{
 // The window and the panel in the game share the storage, so both follow a change of the theme.
-const all=[{id:"p3",short:"III",name:"Persona 3 Reload"},{id:"p3p",short:"III",name:"Persona 3 Portable"},{id:"p4",short:"IV",name:"Persona 4"},{id:"p5",short:"V",name:"Persona 5"}];
+// The width and the two sides of the card that turns over when the theme changes by chance.
+const cards={p3:[.706,`P3R_CARD_p3-front`,`P3R_CARD_p3-back`],p4:[.6,`P3R_CARD_p4-front`,`P3R_CARD_p4-back`],p5:[.5,`P3R_CARD_p5-front`,`P3R_CARD_p5-back`]};
+const all=[{id:"p3",name:"Persona 3 Reload",card:cards.p3},{id:"p3p",name:"Persona 3 Portable",card:cards.p3},{id:"p4",name:"Persona 4",card:cards.p4},{id:"p5",name:"Persona 5",card:cards.p5}];
 const key="p3r.theme",html=document.documentElement;
 const show=id=>{html.dataset.p3Theme=all.some(theme=>theme.id===id)?id:"p3";
 document.querySelectorAll(".p3-themes button").forEach(button=>button.setAttribute("aria-pressed",button.dataset.p3Theme===html.dataset.p3Theme))};

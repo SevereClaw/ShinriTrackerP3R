@@ -2,7 +2,7 @@
 package patch
 
 import (
-	_ "embed"
+	"embed"
 	"errors"
 	"regexp"
 	"strings"
@@ -29,6 +29,11 @@ var shapes string
 //go:embed theme/themes.js
 var switcher string
 
+// The sides of the tarot cards of each Persona.
+//
+//go:embed theme/card/*.svg
+var cards embed.FS
+
 // Exo 2 takes the place of the two files of the heaviest Montserrat, which only titles use.
 //
 //go:embed theme/font/latin.woff2
@@ -43,6 +48,7 @@ var (
 	mainScript = regexp.MustCompile(`/index-[^/]*\.js$`)
 	// These scripts draw the match card and the marks with colors of their own.
 	coloredScripts = regexp.MustCompile(`/(MatchView|MarkIcon)-[^/]*\.js$`)
+	card           = regexp.MustCompile(`P3R_CARD_[a-z0-9-]+`)
 	router         = regexp.MustCompile(`([\w$]+)\.afterEach\(`)
 )
 
@@ -80,7 +86,13 @@ func (a *App) themedFiles(version, link string) (map[string]string, error) {
 	}
 	colors := palette{}
 	look := colors.own(styles + strings.NewReplacer("P3R_LATIN", latinPath, "P3R_CYRILLIC", cyrillicPath).Replace(menu) + pages + shapes)
-	scripts := switcher + colors.own(motion)
+	scripts := card.ReplaceAllStringFunc(switcher, func(name string) string {
+		picture, err := cards.ReadFile("theme/card/" + strings.TrimPrefix(name, "P3R_CARD_") + ".svg")
+		if err != nil {
+			panic(err)
+		}
+		return string(picture)
+	}) + colors.own(motion)
 	mainPath := ""
 	for path := range a.assets {
 		script := mainScript.MatchString(path)
