@@ -1,5 +1,12 @@
 ;(router=>{try{
-if(location.hash.startsWith("#/overlay")||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+if(location.hash.startsWith("#/overlay")){
+// The panel opens in another way each time. The observer runs before the panel is painted.
+const ways=["wave","slit","moon","slide"],html=document.documentElement;let open=false;
+new MutationObserver(()=>{const now=!!document.querySelector(".ov .veil");
+if(now&&!open){const other=ways.filter(way=>way!==html.dataset.p3Open);html.dataset.p3Open=other[Math.random()*other.length|0]}
+open=now}).observe(document.body,{childList:true,subtree:true});
+return}
 const add=(cls,html)=>{const el=document.createElement("div");el.className=cls;el.innerHTML=html;document.body.append(el);return el};
 const ticks=Array.from({length:12},(_,i)=>`<path d="M448 ${i%3?72:70}V${i%3?78:82}" stroke="#12389c" stroke-width="${i%3?2:3.5}" transform="rotate(${i*30} 448 132)"/>`).join("");
 const splash=add("p3-splash",`<svg viewBox="0 0 600 330"><defs>

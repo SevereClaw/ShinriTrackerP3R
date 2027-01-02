@@ -50,19 +50,22 @@ body .ov .banner{transform:translate(-50%) skewX(-12deg);border-radius:2px;borde
 .ov .badge-wrap .tg{transform:skewX(-12deg);border-radius:2px}
 .ov .badge-wrap .you{border-radius:1px}
 @media (prefers-reduced-motion:no-preference){
-.ov .panel .tr,.ov .panel .sv-row{animation:p3-row .3s cubic-bezier(.2,.8,.2,1) backwards}
+.ov .panel .tr,.ov .panel .sv-row{animation:p3-row .3s .08s cubic-bezier(.2,.8,.2,1) backwards}
 .ov .panel .tr{transition:translate .15s,background .12s}
 .ov .panel .tr.clickable:hover{translate:6px 0}
-/* A wave sweeps over the screen and opens the panel behind its middle. Both move by the same way at the same pace. */
-.ov .veil{overflow:clip;animation:p3-dim .25s ease-out}
-.ov .veil::after{content:"";position:absolute;z-index:1;inset:-2vh 27vw;pointer-events:none;background:radial-gradient(circle at 34% 22%,transparent 9px,#fffc 10px 12px,transparent 13px),radial-gradient(circle at 62% 38%,transparent 5px,#fffc 6px 8px,transparent 9px),radial-gradient(circle at 41% 57%,transparent 13px,#fffc 14px 16px,transparent 17px),radial-gradient(circle at 70% 71%,transparent 8px,#fffc 9px 11px,transparent 12px),radial-gradient(circle at 30% 86%,transparent 5px,#fffc 6px 8px,transparent 9px),linear-gradient(90deg,#a99bff 0 1.5%,transparent 1.5% 4%,#1a5cff 4% 13%,transparent 13% 15%,#2440d8 15%,#7a5ce0 26%,#1fb4ff 42%,#c6ffff 53%,#1fb4ff 62%,#1a2fb8 78%,#45d9ff 91%,#fff 91% 94%,transparent 94% 98%,#7eeaff 98%);animation:p3-wave .7s cubic-bezier(.45,.1,.4,1) both}
-.ov .veil .panel{mask:linear-gradient(#000 0 0) 0 0/400vw 100% no-repeat;animation:p3-reveal .7s cubic-bezier(.45,.1,.4,1) backwards}
-.ov .panel h2{animation:p3-row .45s .38s cubic-bezier(.2,.8,.2,1) backwards}
-.ov .panel .ptabs button{animation:p3-row .35s .46s cubic-bezier(.2,.8,.2,1) backwards}
-.ov .panel .ptabs button:nth-child(2){animation-delay:.5s}.ov .panel .ptabs button:nth-child(3){animation-delay:.54s}.ov .panel .ptabs button:nth-child(4){animation-delay:.58s}.ov .panel .ptabs button:nth-child(n+5){animation-delay:.62s}
-.ov .panel .tr:nth-child(3n){animation-delay:.06s}.ov .panel .tr:nth-child(3n+1){animation-delay:.1s}.ov .panel .tr:nth-child(n+9){animation-delay:.16s}
+/* motion.js picks one of four short ways to open the panel: wave, slit, moon or slide. */
+.ov .veil{overflow:clip;animation:p3-dim .2s ease-out}
+.ov .veil .panel{animation:p3-slide .32s cubic-bezier(.2,.8,.2,1) backwards}
+html[data-p3-open=wave] .ov .veil .panel{mask:linear-gradient(104deg,#000 48%,#0000 52%) 0 0/300% 100% no-repeat;animation:p3-wipe .45s cubic-bezier(.3,.6,.3,1) backwards}
+html[data-p3-open=slit] .ov .veil .panel{animation:p3-slit .38s cubic-bezier(.2,.8,.2,1) backwards}
+html[data-p3-open=moon] .ov .veil .panel{mask:radial-gradient(circle at 88% 6px,#000 calc(var(--p3-moon) - 90px),#0000 var(--p3-moon));animation:p3-moon .5s cubic-bezier(.4,.2,.3,1) backwards}
+.ov .panel h2,.ov .panel .ptabs{animation:p3-row .3s .1s cubic-bezier(.2,.8,.2,1) backwards}
+.ov .panel .ptabs{animation-delay:.15s}
 }
-@keyframes p3-row{from{opacity:0;translate:-60px 0}}
+@property --p3-moon{syntax:"<length>";inherits:false;initial-value:2000px}
+@keyframes p3-row{from{opacity:0;translate:-16px 0}}
 @keyframes p3-dim{from{opacity:0}}
-@keyframes p3-wave{from{transform:translateX(-85vw) skewX(-14deg)}to{transform:translateX(85vw) skewX(-14deg)}}
-@keyframes p3-reveal{from{mask-position:calc(min(1180px,95vw)/2 - 485vw) 0}to{mask-position:calc(min(1180px,95vw)/2 - 315vw) 0}}
+@keyframes p3-slide{from{opacity:0;translate:28px 0}}
+@keyframes p3-wipe{from{mask-position:100% 0}}
+@keyframes p3-slit{from{opacity:.3;clip-path:polygon(17px 50%,calc(100% - 17px) 50%,calc(100% - 17px) 50%,17px 50%)}}
+@keyframes p3-moon{from{--p3-moon:90px}}
