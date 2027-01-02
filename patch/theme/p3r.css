@@ -32,7 +32,6 @@ body:not(.overlay){background:radial-gradient(circle at 101% 103%,#45b4ff4d 0 15
 .ov .badge-wrap{animation:p3-plate .4s cubic-bezier(.2,.8,.2,1) backwards}
 .ov .badge-wrap:nth-child(4n+3){animation-delay:.05s}.ov .badge-wrap:nth-child(4n){animation-delay:.1s}.ov .badge-wrap:nth-child(4n+1){animation-delay:.15s}
 .ov .banner,.ov .hint{animation:p3-plate .4s cubic-bezier(.2,.8,.2,1)}
-.ov .veil>:first-child{animation:p3-slash .32s cubic-bezier(.2,.8,.2,1)}
 }
 @keyframes p3-nav{from{clip-path:polygon(10px 0,10px 0,0 100%,0 100%)}}
 @keyframes p3-plate{from{clip-path:polygon(-40px -60px,-40px -60px,-60px calc(100% + 80px),-60px calc(100% + 80px));translate:-18px 0}to{clip-path:polygon(-40px -60px,calc(100% + 80px) -60px,calc(100% + 60px) calc(100% + 80px),-60px calc(100% + 80px))}}
