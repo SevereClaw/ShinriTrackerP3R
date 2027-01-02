@@ -26,7 +26,7 @@ add("p3-band",`<svg viewBox="0 0 1000 750" preserveAspectRatio="xMidYMid slice">
 const root=document.documentElement;let done=()=>{},run=0;
 router.afterEach(()=>done());
 router.beforeResolve((to,from)=>{
-if(!from.matched.length||to.path===from.path||document.hidden||splash.isConnected||!document.querySelector(".main"))return;
+if(!from.matched.length||to.path===from.path||document.hidden||splash.isConnected||!document.querySelector(".shell>.main"))return;
 return new Promise(go=>{
 const id=++run;root.classList.remove("p3-on");root.classList.add("p3-vt");
 const t=document.startViewTransition(()=>new Promise(ok=>{root.classList.add("p3-on");done=()=>setTimeout(ok,30);setTimeout(ok,500);go()}));
