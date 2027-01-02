@@ -65,6 +65,7 @@ func serve() {
 	port, key, _ := strings.Cut(link(), "/")
 	routes := http.NewServeMux()
 	routes.HandleFunc("GET /"+key+"/{command}", func(response http.ResponseWriter, request *http.Request) {
+		setThemeName(request.URL.Query().Get("theme"))
 		switch request.PathValue("command") {
 		case "check":
 			if current := status.Load(); current != checking && current != restartNeeded && send("check") {

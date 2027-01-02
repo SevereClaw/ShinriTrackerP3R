@@ -1,5 +1,5 @@
 // Waits until the update button of the theme shows one of the texts, and presses it on request.
-// Usage: node ui.mjs "TEXT|OTHER TEXT" [press]
+// Usage: node ui.mjs "TEXT|OTHER TEXT" [press], or node ui.mjs --theme NAME to press a theme
 const [texts, press] = process.argv.slice(2);
 
 async function evaluate(address, expression) {
@@ -15,7 +15,11 @@ async function evaluate(address, expression) {
     return result.result.value;
 }
 
-const expression = `(() => {
+const expression = texts === "--theme" ? `(() => {
+    const button = document.querySelector(".p3-themes button[data-p3-theme=${press}]");
+    button?.click();
+    return button ? "found: " + button.title : "no themes";
+})()` : `(() => {
     const box = document.querySelector(".p3-update:not([hidden])");
     if (!box) return "no button, " + location.href + " " + document.querySelector(".side")?.innerText.slice(-80);
     if (![...document.fonts].some(font => font.family === "P3R" && font.status === "loaded")) return "the font is not loaded";

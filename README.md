@@ -35,6 +35,10 @@ The **Check for updates** button at the bottom left of Shinri Tracker looks for 
 
 If a new version of Shinri Tracker does not start with the theme, the original comes back. The log is in `%LOCALAPPDATA%\ShinriTrackerP3R\log.txt`.
 
+## Discord status
+
+[Music → Discord](https://github.com/SevereClaw/DiscordMonitror) can show your friends that Shinri Tracker is open, with the icon of the chosen theme. The theme only writes the file `%LOCALAPPDATA%\ShinriTrackerP3R\status.json` for it: whether the tracker is open, since when, the theme and the version. It sends nothing to Discord itself.
+
 ## Remove
 
 Remove **Shinri Tracker P3R** in Windows Settings, under installed apps. The original Shinri Tracker stays.

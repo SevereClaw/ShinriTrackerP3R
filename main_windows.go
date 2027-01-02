@@ -137,7 +137,9 @@ func watch() {
 	if slices.Contains(os.Args, "--updated") {
 		setStatus(checking)
 	}
+	restoreThemeName()
 	go serve()
+	go reportStatus()
 	var pending time.Time
 	restart := func(target string) {
 		stopTracker(target)

@@ -10,7 +10,7 @@ const view={[IDLE]:[0,1],[CHECKING]:[0,2],[LATEST]:[3,1],[RESTART]:[4,5],[FAILED
 const box=document.createElement("div"),label=document.createElement("span"),button=document.createElement("button");
 box.className="p3-update";box.append(label,button);
 let state=0,busyUntil=0,restarting=false;
-const ask=command=>new Promise(done=>{const picture=new Image;picture.onload=()=>done(picture.naturalWidth);picture.onerror=()=>done(0);picture.src=url+command+"?"+Date.now()});
+const ask=command=>new Promise(done=>{const picture=new Image;picture.onload=()=>done(picture.naturalWidth);picture.onerror=()=>done(0);picture.src=url+command+"?theme="+(document.documentElement.dataset.p3Theme||"")+"&"+Date.now()});
 const draw=()=>{
 const text=words[document.documentElement.lang==="en"?"en":"ru"],[first,second]=view[state]||view[IDLE];
 label.textContent=text[first];button.textContent=text[restarting?8:second];
@@ -26,4 +26,6 @@ if(state===RESTART){restarting=true;setTimeout(()=>{restarting=false;draw()},15e
 else{busyUntil=Date.now()+9e4;state=CHECKING;draw();refresh("check")}};
 let ticks=0;
 setInterval(()=>{if(document.hidden)return;if(state===CHECKING||ticks++%5===0)refresh("status");else draw()},1e3);
-refresh("status")})();
+refresh("status");
+// The helper tells Discord the theme, which may also change while the window is hidden.
+new MutationObserver(()=>ask("status")).observe(document.documentElement,{attributeFilter:["data-p3-theme"]})})();

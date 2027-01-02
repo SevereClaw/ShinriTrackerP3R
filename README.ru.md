@@ -35,6 +35,10 @@
 
 Если новая версия Shinri Tracker не запускается с темой, возвращается оригинал. Журнал лежит в `%LOCALAPPDATA%\ShinriTrackerP3R\log.txt`.
 
+## Статус в Discord
+
+[Music → Discord](https://github.com/SevereClaw/DiscordMonitror) может показывать друзьям, что у вас открыт Shinri Tracker, со значком выбранной темы. Тема только пишет для неё файл `%LOCALAPPDATA%\ShinriTrackerP3R\status.json`: открыт ли трекер, с какого времени, тема и версия. Сама она ничего в Discord не отправляет.
+
 ## Удаление
 
 Удалите **Shinri Tracker P3R** в параметрах Windows, в списке установленных приложений. Обычный Shinri Tracker останется.

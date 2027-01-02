@@ -107,9 +107,15 @@ foreach ($kind in 0, 1, 2) {
     if ($icon -ne 0) { Test-Icon "the window ($kind)" ([Drawing.Icon]::FromHandle($icon).ToBitmap()) } else { "window icon ${kind}: none" }
 }
 if (-not (Get-ItemProperty $run).ShinriTrackerP3R) { throw "no start at sign-in" }
+function Get-Status { try { Get-Content "$home3\status.json" -Raw | ConvertFrom-Json } catch { } }
+Wait-For "status tells that the tracker runs" { $s = Get-Status; $s.running -and (Get-Tracker).Id -contains $s.pid -and $s.theme -eq "p3" }
+node "$folder\ui.mjs" --theme p5
+Wait-For "status follows the theme" { (Get-Status).theme -eq "p5" }
+node "$folder\ui.mjs" --theme p3
+Wait-For "status follows the theme back" { (Get-Status).theme -eq "p3" }
 
 Get-Tracker | Stop-Process -Force
-Start-Sleep 1
+Wait-For "status tells that the tracker is closed" { $s = Get-Status; $s -and -not $s.running }
 Copy-Item $original $tracker -Force
 (Get-Item $tracker).LastWriteTime = Get-Date
 $plain = (Start-Process $tracker -PassThru).Id
