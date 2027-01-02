@@ -1,0 +1,24 @@
+.shell{--radius:2px}
+.shell .card{border-left:3px solid #45d9ff;background-image:linear-gradient(112deg,transparent 72%,#1a5cff1f 72% 88%,transparent 88%),linear-gradient(100deg,#1a5cff2e,#1a5cff0a 60%)}
+.shell .main h1,.shell .main h2{text-transform:uppercase;letter-spacing:-.01em;color:#fff;text-shadow:2px 2px 0 #1a5cff}
+.shell .main h1.ellipsis{text-transform:none;letter-spacing:0;padding:0 4px 3px 0}
+.shell .main .sec-title{padding-left:18px;background:linear-gradient(108deg,transparent 3px,#45d9ff 3px 7px,transparent 7px 9px,#1a5cff 9px 12px,transparent 12px) left center/18px 1em no-repeat}
+body .shell .btn:not(.primary),body .shell .input,body .shell select,body .shell .checks li,body .shell .tiles .tile,body .shell .rail .srch,body .shell .rail .mp,body .shell .rail .mp button,body .shell .tn-c{border-radius:2px}
+body .shell .rail .rl,body .shell .rail .ra{border-radius:0;clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%)}
+body .shell .rail .rl:hover,body .shell .rail .ra:hover{background:#45d9ff24}
+body .shell .rail .on{background:linear-gradient(90deg,#1a5cff,#1a5cff66);color:#fff}
+body .shell .seg,body .shell .pick:not(.card){padding:0;border-radius:0;background:none}
+body .shell .seg button,body .shell .pick:not(.card) button{padding-inline:18px;border-radius:0;clip-path:var(--p3cut);background:#1a5cff33;color:#9cc6f2;font-family:var(--p3f);font-size:14px;transition:background .15s,color .15s}
+body .shell .seg button:hover,body .shell .pick:not(.card) button:hover{background:#1a5cffb3;color:#fff}
+body .shell .seg button.on,body .shell .pick:not(.card) button.on{background:linear-gradient(90deg,#fff,#8df0ff);color:#051a66}
+body .shell .mr{border:0;border-radius:0;clip-path:var(--p3cut);padding-right:24px;background:linear-gradient(90deg,#1a5cff38,#1a5cff14)}
+body .shell .mr:hover{background:linear-gradient(90deg,#1a5cff,#1a5cff66)}
+body .shell .mr:hover .muted{color:#dcf1ff}
+body .shell .mr .side{width:14px;clip-path:polygon(9px 0,100% 0,5px 100%,0 100%)}
+body .shell .mr .when b{font-family:var(--p3f);font-size:15px}
+.shell :focus-visible{outline:2px solid #8df0ff;outline-offset:-2px}
+.shell ::selection{background:#45d9ff;color:#030d33}
+@media (prefers-reduced-motion:no-preference){
+body .shell .mr{transition:translate .15s,background .12s}
+body .shell .mr:hover{translate:6px 0}
+}

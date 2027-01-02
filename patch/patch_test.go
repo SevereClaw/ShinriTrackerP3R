@@ -98,7 +98,7 @@ func TestApply(t *testing.T) {
 	}
 	s := themed.sections[1]
 	// The new files lie in the new section, so read them at their place in the file.
-	for path, want := range map[string]string{"/assets/index-a.css": "a{color:#45d9ff}" + styles + strings.NewReplacer("P3R_LATIN", "/assets/montserrat-latin-d.woff2", "P3R_CYRILLIC", "none").Replace(menu), "/assets/montserrat-latin-d.woff2": latinFont, "/assets/index-b.js": ""} {
+	for path, want := range map[string]string{"/assets/index-a.css": "a{color:#45d9ff}" + styles + strings.NewReplacer("P3R_LATIN", "/assets/montserrat-latin-d.woff2", "P3R_CYRILLIC", "none").Replace(menu) + pages, "/assets/montserrat-latin-d.woff2": latinFont, "/assets/index-b.js": ""} {
 		entry := app.findEntry(t, path)
 		at := little.Uint64(data[entry+16:]) - app.base - uint64(s.address) + uint64(s.offset)
 		themed.assets = map[string]asset{path: {body: at, size: little.Uint64(data[entry+24:])}}

@@ -1,4 +1,4 @@
-body:not(.overlay){background:linear-gradient(112deg,transparent 62%,#1a5cff1f 62% 74%,transparent 74% 77%,#45d9ff14 77% 79%,transparent 79%),linear-gradient(160deg,#071a52,#020824 70%)}
+body:not(.overlay){background:radial-gradient(circle at 101% 103%,#45b4ff4d 0 150px,#2f7dff33 151px,#1a5cff1a 260px,transparent 430px),linear-gradient(112deg,transparent 62%,#1a5cff1f 62% 74%,transparent 74% 77%,#45d9ff14 77% 79%,transparent 79%),linear-gradient(160deg,#071a52,#020824 70%)}
 ::-webkit-scrollbar-thumb{background-color:#2f7dff80}
 .card{border-color:#5cc8ff29}
 .btn{background:#1a5cff33;border-color:#45d9ff59}

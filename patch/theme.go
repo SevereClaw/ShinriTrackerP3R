@@ -20,6 +20,9 @@ var update string
 //go:embed theme/menu.css
 var menu string
 
+//go:embed theme/pages.css
+var pages string
+
 // Exo 2 takes the place of the two files of the heaviest Montserrat, which only titles use.
 //
 //go:embed theme/font/latin.woff2
@@ -69,7 +72,7 @@ func (a *App) themedFiles(version, link string) (map[string]string, error) {
 			files[path], cyrillicPath = cyrillicFont, path
 		}
 	}
-	look := styles + strings.NewReplacer("P3R_LATIN", latinPath, "P3R_CYRILLIC", cyrillicPath).Replace(menu)
+	look := styles + strings.NewReplacer("P3R_LATIN", latinPath, "P3R_CYRILLIC", cyrillicPath).Replace(menu) + pages
 	for path := range a.assets {
 		script := mainScript.MatchString(path)
 		// The QTE trainer copies the look of the game itself.
