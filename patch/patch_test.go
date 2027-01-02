@@ -21,8 +21,37 @@ func TestRecolor(t *testing.T) {
 		"#fff":                   "#fff",
 		"#000000a6":              "#000000a6",
 	} {
-		if got := recolor(from); got != to {
+		if got := recolor(from, nil); got != to {
 			t.Errorf("recolor(%q) = %q, want %q", from, got, to)
+		}
+	}
+}
+
+func TestPalette(t *testing.T) {
+	p := palette{}
+	for from, to := range map[string]string{
+		"#ebcb7c80":             "rgba(var(--p3-45d9ff),0.502)",
+		"rgba(235,203,124,.5)":  "rgba(var(--p3-45d9ff),.5)",
+		"#ff8a8e":               "#ff8a8e",
+		"rgba(255,255,255,.08)": "rgba(255,255,255,.08)",
+	} {
+		if got := recolor(from, p); got != to {
+			t.Errorf("recolor(%q) = %q, want %q", from, got, to)
+		}
+	}
+	if got := p.own("#1a5cff #5fd38d #ffd36b url(#p3a)"); got != "rgb(var(--p3-1a5cff)) #5fd38d #ffd36b url(#p3a)" {
+		t.Error(got)
+	}
+	for _, theme := range themes {
+		if len(theme.neutral) != len(ramp) || len(theme.accents) != len(accentKeys) {
+			t.Error("missing colors: " + theme.id)
+		}
+		// Text on dark panels, and dark text on accents.
+		for _, pair := range [][2]string{{"bcd8f7", "020824"}, {"86ade6", "030d33"}, {"45d9ff", "030d33"}, {"ffffff", "1a5cff"}, {"051a66", "8df0ff"}} {
+			a, b := theme.color(parse(pair[0])).luminance(), theme.color(parse(pair[1])).luminance()
+			if contrast := (max(a, b) + .05) / (min(a, b) + .05); contrast < 4.2 {
+				t.Errorf("%s: %s on %s has the contrast %.1f", theme.id, pair[0], pair[1], contrast)
+			}
 		}
 	}
 }
@@ -98,13 +127,20 @@ func TestApply(t *testing.T) {
 	}
 	s := themed.sections[1]
 	// The new files lie in the new section, so read them at their place in the file.
-	for path, want := range map[string]string{"/assets/index-a.css": "a{color:#45d9ff}" + styles + strings.NewReplacer("P3R_LATIN", "/assets/montserrat-latin-d.woff2", "P3R_CYRILLIC", "none").Replace(menu) + pages, "/assets/montserrat-latin-d.woff2": latinFont, "/assets/index-b.js": ""} {
+	for path, want := range map[string]string{"/assets/index-a.css": "", "/assets/montserrat-latin-d.woff2": latinFont, "/assets/index-b.js": ""} {
 		entry := app.findEntry(t, path)
 		at := little.Uint64(data[entry+16:]) - app.base - uint64(s.address) + uint64(s.offset)
 		themed.assets = map[string]asset{path: {body: at, size: little.Uint64(data[entry+24:])}}
 		text, err := themed.text(path)
 		if path == "/assets/index-b.js" && (!strings.Contains(text, "localhost:50000/key/") || !strings.Contains(text, `version="1.2.3"`)) {
 			t.Error("the button has no link")
+		}
+		if path == "/assets/index-a.css" {
+			for _, part := range []string{"a{color:rgb(var(--p3-45d9ff))}", "url(/assets/montserrat-latin-d.woff2)", "[data-p3-theme=p5]{"} {
+				if !strings.Contains(text, part) {
+					t.Errorf("no %s in the styles", part)
+				}
+			}
 		}
 		if err != nil || want != "" && text != want || len(text) < 100 {
 			t.Errorf("%s: %v, %d bytes", path, err, len(text))

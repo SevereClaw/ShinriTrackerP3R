@@ -7,6 +7,7 @@ A Persona 3 Reload theme with animations for Shinri Tracker on Windows.
 ![The opening animation with a moon clock, and the transition between pages](docs/preview.png)
 
 - **Theme.** Deep navy and cyan instead of black and gold, in the app and in the overlay. Colors with a meaning, such as ratings and warnings, stay as they are.
+- **Other Personas.** Four small marks at the top right of the window change the colors: Persona 3 Reload, Persona 3 Portable, Persona 4 and Persona 5. Once in about 500 times the panel in the game opens with a tarot card that changes the theme.
 - **Opening animation.** A moon clock strikes midnight. Click or press a key to skip it.
 - **Transitions between pages.** A shimmering band sweeps over the page and opens the new one.
 - **Overlay.** The panel looks like the pause menu of the game, with slanted tabs and rows. It opens and closes in one of four short ways. Player cards slide in.
@@ -44,6 +45,8 @@ Remove **Shinri Tracker P3R** in Windows Settings, under installed apps. The ori
 - `patch/theme/menu.css`: the font and the panel in the game
 - `patch/theme/pages.css`: cards, tabs and rows on the pages
 - `patch/theme/motion.js`: the opening animation and the transitions
+- `patch/theme/themes.css`, `patch/theme/themes.js`: shapes and the choice of the other themes
+- `patch/palette.go`: colors of the other themes
 - `patch/recolor.go`: colors
 
 Build with [Go](https://go.dev/dl/) and `./build.sh`. To release, raise the number in `VERSION` and push to `main`.

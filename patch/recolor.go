@@ -63,10 +63,14 @@ func convert(color rgb) rgb {
 	}
 	from, to := ramp[next-1], ramp[next]
 	amount := (lightness - from.lightness) / (to.lightness - from.lightness)
-	for i := range color {
-		color[i] = int(math.RoundToEven(float64(from.color[i]) + float64(to.color[i]-from.color[i])*amount))
+	return mix(from.color, to.color, amount)
+}
+
+func mix(from, to rgb, amount float64) rgb {
+	for i := range from {
+		from[i] = int(math.RoundToEven(float64(from[i]) + float64(to[i]-from[i])*amount))
 	}
-	return color
+	return from
 }
 
 func hue(color rgb, high, low int) float64 {
@@ -84,7 +88,8 @@ func hue(color rgb, high, low int) float64 {
 	}
 }
 
-func recolor(text string) string {
+// recolor writes the colors as variables of the palette. Without a palette they stay blue in every theme.
+func recolor(text string, p palette) string {
 	return colors.ReplaceAllStringFunc(text, func(match string) string {
 		if strings.HasPrefix(match, "--") {
 			return match
@@ -106,14 +111,21 @@ func recolor(text string) string {
 			if converted == color {
 				return match
 			}
-			return fmt.Sprintf("#%02x%02x%02x%s", converted[0], converted[1], converted[2], hex[6:])
+			if p != nil {
+				return p.write(converted, hex[6:])
+			}
+			return "#" + converted.hex() + hex[6:]
 		}
 		parts := colors.FindStringSubmatch(match)
 		var color rgb
 		for i := range color {
 			color[i], _ = strconv.Atoi(parts[i+3])
 		}
-		color = convert(color)
+		if converted := convert(color); p != nil && converted != color {
+			return parts[2] + p.name(converted)
+		} else {
+			color = converted
+		}
 		return fmt.Sprintf("%s%d,%d,%d", parts[2], color[0], color[1], color[2])
 	})
 }

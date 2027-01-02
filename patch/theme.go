@@ -23,6 +23,12 @@ var menu string
 //go:embed theme/pages.css
 var pages string
 
+//go:embed theme/themes.css
+var shapes string
+
+//go:embed theme/themes.js
+var switcher string
+
 // Exo 2 takes the place of the two files of the heaviest Montserrat, which only titles use.
 //
 //go:embed theme/font/latin.woff2
@@ -63,7 +69,7 @@ func (a *App) themedFiles(version, link string) (map[string]string, error) {
 	}
 	files := map[string]string{}
 	button := strings.NewReplacer("P3R_LINK", link, "P3R_VERSION", version).Replace(update)
-	hasStyles, hasScript := false, false
+	hasScript := false
 	latinPath, cyrillicPath := "none", "none"
 	for path := range a.assets {
 		if kind := fontFile.FindStringSubmatch(path); kind != nil && kind[1] == "latin" {
@@ -72,7 +78,10 @@ func (a *App) themedFiles(version, link string) (map[string]string, error) {
 			files[path], cyrillicPath = cyrillicFont, path
 		}
 	}
-	look := styles + strings.NewReplacer("P3R_LATIN", latinPath, "P3R_CYRILLIC", cyrillicPath).Replace(menu) + pages
+	colors := palette{}
+	look := colors.own(styles + strings.NewReplacer("P3R_LATIN", latinPath, "P3R_CYRILLIC", cyrillicPath).Replace(menu) + pages + shapes)
+	scripts := switcher + colors.own(motion)
+	mainPath := ""
 	for path := range a.assets {
 		script := mainScript.MatchString(path)
 		// The QTE trainer copies the look of the game itself.
@@ -85,23 +94,30 @@ func (a *App) themedFiles(version, link string) (map[string]string, error) {
 		}
 		if script {
 			if name := router.FindStringSubmatch(original); name != nil {
-				files[path] = original + strings.ReplaceAll(motion, "ROUTER", name[1]) + button
+				files[path] = original + strings.ReplaceAll(scripts, "ROUTER", name[1]) + button
 				hasScript = true
 			}
 			continue
 		}
-		text := recolor(original)
+		// Scripts also paint on a canvas, which knows no variables.
+		var text string
+		if coloredScripts.MatchString(path) {
+			text = recolor(original, nil)
+		} else {
+			text = recolor(original, colors)
+		}
 		if mainStyles.MatchString(path) {
 			text += look
-			hasStyles = true
+			mainPath = path
 		}
 		if text != original {
 			files[path] = text
 		}
 	}
-	if !hasStyles || !hasScript {
+	if mainPath == "" || !hasScript {
 		return nil, errUnsupported
 	}
+	files[mainPath] += colors.css()
 	if _, ok := a.assets["/logo.png"]; ok {
 		files["/logo.png"] = string(icon(128))
 	}

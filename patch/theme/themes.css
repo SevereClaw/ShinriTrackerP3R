@@ -1,0 +1,29 @@
+.p3-themes{display:flex;gap:2px;align-items:center}
+.p3-themes button{width:22px;height:14px;padding:0;border:0;opacity:.55;cursor:pointer;clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%);background:linear-gradient(90deg,#1a5cff,#45d9ff)}
+.p3-themes button:hover,.p3-themes button[aria-pressed=true]{opacity:1}
+.p3-themes button[aria-pressed=true]{background:linear-gradient(#fff,#fff) bottom/100% 4px no-repeat,linear-gradient(90deg,#1a5cff,#45d9ff)}
+
+html[data-p3-theme=p3p] body:not(.overlay){background:radial-gradient(circle at 101% 103%,#45d9ff40 0 110px,transparent 111px 130px,#45d9ff33 131px 170px,transparent 171px 200px,#45d9ff1f 201px 260px,transparent 261px),radial-gradient(circle at 72% 12%,#45d9ff14 0 70px,transparent 71px),radial-gradient(circle at 84% 34%,#45d9ff0f 0 120px,transparent 121px),linear-gradient(160deg,#071a52,#020824 70%)}
+html[data-p3-theme=p4] body:not(.overlay){background:repeating-radial-gradient(circle at 101% 103%,#45d9ff26 0 34px,transparent 34px 62px) right bottom/340px 340px no-repeat,linear-gradient(112deg,transparent 62%,#45d9ff1a 62% 66%,#7a5ce01f 66% 70%,#ff5a4d1a 70% 74%,transparent 74%),linear-gradient(160deg,#071a52,#020824 70%)}
+html[data-p3-theme=p5] body:not(.overlay){background:linear-gradient(128deg,#020824 62%,transparent 92%),radial-gradient(circle,#1a5cff73 0 2.5px,transparent 3px) right bottom/14px 14px,linear-gradient(100deg,transparent 60%,#1a5cff40 60% 68%,transparent 68% 71%,#0006 71% 84%,transparent 84%),linear-gradient(160deg,#071a52,#020824 70%)}
+html[data-p3-theme=p4] .ov .veil .panel{background:radial-gradient(circle at 88% 6px,#45d9ff 0 18px,#0a3ac2 19px 34px,#45d9ff 35px 50px,#0a3ac2 51px 66px,#45d9ffb3 67px 80px,transparent 81px) border-box,linear-gradient(100deg,transparent 64%,#1a5cff38 64% 84%,transparent 84%) border-box,linear-gradient(115deg,#030d33f7,#08206ff5 60%,#0f49dcf2) border-box}
+html[data-p3-theme=p5] .ov .veil .panel{background:linear-gradient(104deg,#030d33 62%,#1a5cff 62.1% 62.7%,transparent 62.8%) border-box,linear-gradient(195deg,transparent,#0a2a8c 34%) border-box,radial-gradient(circle,#0008 0 3px,transparent 3.5px) right top/12px 12px border-box,linear-gradient(#1a5cff,#1a5cff) border-box}
+html[data-p3-theme=p5] .ov .panel h2{text-shadow:4px 4px 0 #1a5cff,-2px -2px 0 #000;transform:rotate(-2deg);transform-origin:0 100%}
+html[data-p3-theme=p5] .shell .main h1,html[data-p3-theme=p5] .shell .main h2{text-shadow:2px 2px 0 #1a5cff,4px 4px 0 #000}
+
+.p3-rare{position:fixed;inset:0;z-index:50;overflow:clip;display:grid;place-items:center;pointer-events:none;perspective:1100px}
+.p3-rare .rays,.p3-rare .flash{position:absolute;top:50%;left:50%;margin:-110vmax}
+.p3-rare .rays{width:220vmax;height:220vmax;border-radius:50%;background:repeating-conic-gradient(#1a5cff59 0 7deg,transparent 7deg 15deg);mask:radial-gradient(#000,#0000 60%);animation:p3-rays 2.3s linear both}
+.p3-rare .flash{width:220vmax;height:220vmax;border-radius:50%;background:radial-gradient(#45d9ffb3,#1a5cff59 45%,transparent 62%);animation:p3-burst 1.1s .95s cubic-bezier(.2,.7,.3,1) both}
+.p3-rare .card{position:relative;width:min(230px,26vh);aspect-ratio:3/5;transform-style:preserve-3d;animation:p3-card 1.35s cubic-bezier(.35,.1,.2,1) both}
+.p3-rare .card>div{position:absolute;inset:0;border:3px solid #45d9ff;border-radius:10px;backface-visibility:hidden;display:grid;place-items:center;color:#8df0ff;background:linear-gradient(150deg,#030d33,#0f49dc)}
+.p3-rare .card .back{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#1a5cff66 0 8px,transparent 8px 16px),repeating-linear-gradient(-45deg,#1a5cff66 0 8px,transparent 8px 16px),#030d33}
+.p3-rare .card svg{position:absolute;inset:4%;width:92%;height:92%}
+.p3-rare .card b{align-self:end;margin-bottom:13%;font:900 30px var(--p3f);color:#fff}
+.p3-rare .name{position:absolute;bottom:11vh;padding:8px 34px;font:900 30px var(--p3f);text-transform:uppercase;color:#fff;background:#1a5cff;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);animation:p3-name 1.25s 1s cubic-bezier(.2,.8,.2,1) both}
+html[data-p3-open=rare] .ov .veil .panel{mask:radial-gradient(circle at 50% 50%,#000 calc(var(--p3-moon) - 90px),#0000 var(--p3-moon));animation:p3-rare .7s 1.15s cubic-bezier(.4,.2,.3,1) backwards}
+@keyframes p3-rays{0%{opacity:0;rotate:0deg}25%,60%{opacity:1}100%{opacity:0;rotate:40deg}}
+@keyframes p3-burst{0%{opacity:0;scale:.05}25%{opacity:1}100%{opacity:0;scale:1}}
+@keyframes p3-card{0%{opacity:0;transform:translateY(40vh) rotateY(180deg) scale(.6)}20%{opacity:1}70%{opacity:1;transform:rotateY(720deg)}80%{opacity:1;transform:rotateY(720deg) scale(1.06)}100%{opacity:0;transform:rotateY(720deg) scale(2.4)}}
+@keyframes p3-name{0%{opacity:0;translate:-60px 0}25%,75%{opacity:1;translate:0 0}100%{opacity:0;translate:30px 0}}
+@keyframes p3-rare{from{--p3-moon:0px}}
