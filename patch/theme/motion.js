@@ -1,11 +1,21 @@
 ;(router=>{try{
+// The menu of the browser (Back, Refresh, Print) is only useful where text can be copied or pasted.
+addEventListener("contextmenu",e=>{if(!e.target.closest?.("input,textarea,[contenteditable]")&&!String(getSelection()))e.preventDefault()});
 if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
 if(location.hash.startsWith("#/overlay")){
-// The panel opens in another way each time. The observer runs before the panel is painted.
-const ways=["wave","slit","moon","slide"],html=document.documentElement;let open=false;
-new MutationObserver(()=>{const now=!!document.querySelector(".ov .veil");
-if(now&&!open){const other=ways.filter(way=>way!==html.dataset.p3Open);html.dataset.p3Open=other[Math.random()*other.length|0]}
-open=now}).observe(document.body,{childList:true,subtree:true});
+// The panel opens in another way each time and closes in the same way. The observer runs before the next frame.
+const ways=["wave","slit","moon","slide"],html=document.documentElement,tops=new Map;let open=null,closing=null;
+document.addEventListener("scroll",e=>tops.set(e.target,e.target.scrollTop),true);
+new MutationObserver(changes=>{const now=document.querySelector(".ov:not(.p3-close) .veil");
+if(now===open)return;
+closing?.remove();closing=null;
+if(now){const other=ways.filter(way=>way!==html.dataset.p3Open);html.dataset.p3Open=other[Math.random()*other.length|0]}
+else{
+// The tracker is done with the old panel, so it fades out in a layer that takes no clicks.
+const from=changes.find(change=>[...change.removedNodes].includes(open))?.target;
+if(from?.isConnected&&from.matches(".ov")){const layer=closing=from.cloneNode(false);layer.classList.add("p3-close");layer.inert=true;layer.append(open);document.body.append(layer);
+tops.forEach((top,el)=>{if(open.contains(el))el.scrollTop=top});setTimeout(()=>layer.remove(),240)}}
+tops.clear();open=now}).observe(document.body,{childList:true,subtree:true});
 return}
 const add=(cls,html)=>{const el=document.createElement("div");el.className=cls;el.innerHTML=html;document.body.append(el);return el};
 const ticks=Array.from({length:12},(_,i)=>`<path d="M448 ${i%3?72:70}V${i%3?78:82}" stroke="#12389c" stroke-width="${i%3?2:3.5}" transform="rotate(${i*30} 448 132)"/>`).join("");

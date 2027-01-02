@@ -61,6 +61,8 @@ html[data-p3-open=slit] .ov .veil .panel{animation:p3-slit .38s cubic-bezier(.2,
 html[data-p3-open=moon] .ov .veil .panel{mask:radial-gradient(circle at 88% 6px,#000 calc(var(--p3-moon) - 90px),#0000 var(--p3-moon));animation:p3-moon .5s cubic-bezier(.4,.2,.3,1) backwards}
 .ov .panel h2,.ov .panel .ptabs{animation:p3-row .3s .1s cubic-bezier(.2,.8,.2,1) backwards}
 .ov .panel .ptabs{animation-delay:.15s}
+html[data-p3-open] .p3-close.ov .veil,html[data-p3-open] .p3-close.ov .veil .panel{animation-duration:.22s;animation-direction:reverse;animation-fill-mode:both}
+html[data-p3-open] .p3-close.ov .veil .panel *{animation:none}
 }
 @property --p3-moon{syntax:"<length>";inherits:false;initial-value:2000px}
 @keyframes p3-row{from{opacity:0;translate:-16px 0}}
